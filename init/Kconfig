@@ -660,6 +660,19 @@ config UCLAMP_TASK
 
 	  If in doubt, say N.
 
+config LAUNCH_BOOST
+	bool "Adaptive per-app uclamp boost on cold start"
+	depends on UCLAMP_TASK
+	default y
+	help
+	  Give a freshly forked app a uclamp.min floor on the first thread so
+	  cold starts run on fast cores at high frequency before the framework
+	  hints arrive.  The boost adapts to the app's PELT utilization and is
+	  released once the launch work settles (0.3-2s).  Tuned through
+	  /sys/module/launch_boost/parameters/.
+
+	  If in doubt, say Y.
+
 config UCLAMP_GROUPS_COUNT
 	int "Number of different utilization clamp values supported"
 	range 0 32

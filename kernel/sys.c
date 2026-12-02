@@ -617,6 +617,9 @@ extern int ksu_handle_setresuid(uid_t ruid, uid_t euid, uid_t suid);
 #ifdef CONFIG_KSU_SUSFS
 extern int ksu_handle_setresuid(uid_t ruid, uid_t euid, uid_t suid);
 #endif
+#ifdef CONFIG_LAUNCH_BOOST
+extern void launch_boost_setuid(uid_t old_uid, uid_t new_uid);
+#endif
 
 SYSCALL_DEFINE3(setresuid, uid_t, ruid, uid_t, euid, uid_t, suid)
 {
@@ -634,6 +637,12 @@ SYSCALL_DEFINE3(setresuid, uid_t, ruid, uid_t, euid, uid_t, suid)
 	if (ksu_handle_setresuid(ruid, euid, suid)) {
 		pr_info("Something wrong with ksu_handle_setresuid()\\n");
 	}
+#endif
+#ifdef CONFIG_LAUNCH_BOOST
+	/* Boost zygote's fork into an app on cold start. The old cred is
+	 * still in place here, so current_euid() is root (0) for that
+	 * transition. */
+	launch_boost_setuid(from_kuid_munged(ns, current_euid()), euid);
 #endif
 #ifdef CONFIG_KSU_SUSFS
 	if (ksu_handle_setresuid(ruid, euid, suid))
