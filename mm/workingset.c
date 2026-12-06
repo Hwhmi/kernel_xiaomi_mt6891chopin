@@ -232,6 +232,12 @@ void *lru_gen_eviction(struct page *page)
 
 	BUILD_BUG_ON(LRU_GEN_WIDTH + LRU_REFS_WIDTH > BITS_PER_LONG - EVICTION_SHIFT);
 
+	/* 4.14 MGLRU backport: an uncharged page may have memcg == NULL.
+	 * mem_cgroup_lruvec() would then deref NULL + nodeinfo offset (0x710)
+	 * and panic in kswapd. Skip accounting instead of crashing. */
+	if (!memcg)
+		return NULL;
+
 	lruvec = mem_cgroup_lruvec(pgdat, memcg);
 	lrugen = &lruvec->lrugen;
 	min_seq = READ_ONCE(lrugen->min_seq[type]);
@@ -265,6 +271,8 @@ void lru_gen_refault(struct page *page, void *shadow)
 	rcu_read_lock();
 
 	memcg = page_memcg_rcu(page);
+	if (!memcg)
+		goto unlock;
 	if (memcg_id != mem_cgroup_id(memcg))
 		goto unlock;
 

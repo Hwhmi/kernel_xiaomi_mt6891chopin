@@ -3100,7 +3100,7 @@ static void __mt_gpufreq_init_table(void)
 	else if (segment_id == MT6893_SEGMENT)
 		g_segment_max_opp_idx = 0; // 886MHz
 
-	g_segment_min_opp_idx = NUM_OF_OPP_IDX - 10; /* 31 -> 532MHz floor */
+	g_segment_min_opp_idx = NUM_OF_OPP_IDX - 12; /* 29 -> 573MHz floor */
 
 	g_opp_table = kzalloc((NUM_OF_OPP_IDX)*sizeof(*opp_table), GFP_KERNEL);
 
